@@ -1,9 +1,9 @@
 ---
 - name: Update Proxmox VE packages
-  hosts: proxmox
+  hosts: all
   become: true
   vars:
-    reboot_after_update: false # 若希望更新完自動重開機，改為 true
+    reboot_after_update: false
 
   tasks:
     - name: Update apt cache
@@ -16,7 +16,6 @@
         upgrade: dist
         autoremove: true
         autoclean: true
-      register: apt_upgrade_result
 
     - name: Check if a reboot is required
       ansible.builtin.stat:
