@@ -3,7 +3,7 @@
   hosts: all
   become: true
   vars:
-    reboot_after_update: false
+    reboot_after_update: true
 
   tasks:
     - name: Update apt cache
