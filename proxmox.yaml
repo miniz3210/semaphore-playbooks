@@ -1,0 +1,38 @@
+---
+- name: Update Proxmox VE packages
+  hosts: proxmox
+  become: true
+  vars:
+    reboot_after_update: false # 若希望更新完自動重開機，改為 true
+
+  tasks:
+    - name: Update apt cache
+      ansible.builtin.apt:
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Perform dist-upgrade for Proxmox VE
+      ansible.builtin.apt:
+        upgrade: dist
+        autoremove: true
+        autoclean: true
+      register: apt_upgrade_result
+
+    - name: Check if a reboot is required
+      ansible.builtin.stat:
+        path: /var/run/reboot-required
+      register: reboot_required_file
+
+    - name: Display reboot reminder if required
+      ansible.builtin.debug:
+        msg: "⚠️ 系統偵測到需要重新開機（例如核心或微碼已更新）。"
+      when: reboot_required_file.stat.exists and not reboot_after_update
+
+    - name: Reboot Proxmox node if enabled and required
+      ansible.builtin.reboot:
+        msg: "Rebooting Proxmox node after package update"
+        connect_timeout: 5
+        reboot_timeout: 600
+        pre_reboot_delay: 5
+        post_reboot_delay: 30
+      when: reboot_after_update and reboot_required_file.stat.exists
